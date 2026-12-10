@@ -28,6 +28,7 @@ final class PomodoroSettingsTests: XCTestCase {
         XCTAssertEqual(settings.shortBreakMinutes, 5)
         XCTAssertEqual(settings.longBreakMinutes, 15)
         XCTAssertEqual(settings.pomodorosUntilLongBreak, 4)
+        XCTAssertTrue(settings.longBreakEnabled)
         XCTAssertTrue(settings.forceBuiltInSpeakers)
         XCTAssertEqual(settings.soundName, "Glass")
         XCTAssertEqual(settings.soundVolume, 0.8, accuracy: 0.0001)
@@ -142,6 +143,7 @@ final class PomodoroSettingsTests: XCTestCase {
         settings.shortBreakMinutes = 10
         settings.longBreakMinutes = 30
         settings.pomodorosUntilLongBreak = 3
+        settings.longBreakEnabled = false
         settings.forceBuiltInSpeakers = false
         settings.soundName = "Ping"
         settings.soundVolume = 0.25
@@ -156,6 +158,7 @@ final class PomodoroSettingsTests: XCTestCase {
         XCTAssertEqual(reloaded.shortBreakMinutes, 10)
         XCTAssertEqual(reloaded.longBreakMinutes, 30)
         XCTAssertEqual(reloaded.pomodorosUntilLongBreak, 3)
+        XCTAssertFalse(reloaded.longBreakEnabled)
         XCTAssertFalse(reloaded.forceBuiltInSpeakers)
         XCTAssertEqual(reloaded.soundName, "Ping")
         XCTAssertEqual(reloaded.soundVolume, 0.25, accuracy: 0.0001)

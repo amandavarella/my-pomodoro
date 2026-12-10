@@ -73,7 +73,7 @@ Every build leaves a `Pomodoro.app` behind, and macOS lists each one in Spotligh
 ## Requirements to preserve
 
 - The menu bar shows the app icon and remaining time; users can hide either one (never both) and drop the seconds to save space. The owner's menu bar is crowded, so keep the item narrow.
-- Focus, short break, long break, and pomodoros-before-long-break are all configurable.
+- Focus, short break, long break, and pomodoros-before-long-break are all configurable, and the long break can be switched off.
 - The interval-finished alert plays on the built-in MacBook speakers regardless of the system output device, falling back to the system output only when no built-in speakers exist.
 
 ## Conventions

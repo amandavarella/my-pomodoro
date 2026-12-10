@@ -11,6 +11,7 @@ final class PomodoroSettings: ObservableObject {
         static let shortBreakMinutes = "shortBreakMinutes"
         static let longBreakMinutes = "longBreakMinutes"
         static let pomodorosUntilLongBreak = "pomodorosUntilLongBreak"
+        static let longBreakEnabled = "longBreakEnabled"
         static let forceBuiltInSpeakers = "forceBuiltInSpeakers"
         static let soundName = "soundName"
         static let soundVolume = "soundVolume"
@@ -36,6 +37,10 @@ final class PomodoroSettings: ObservableObject {
     /// How many focus sessions to complete before the long break.
     @Published var pomodorosUntilLongBreak: Int {
         didSet { store(pomodorosUntilLongBreak, in: Self.cycleRange, key: Key.pomodorosUntilLongBreak) { pomodorosUntilLongBreak = $0 } }
+    }
+    /// When off, every focus session is followed by a short break and the cycle is not counted.
+    @Published var longBreakEnabled: Bool {
+        didSet { defaults.set(longBreakEnabled, forKey: Key.longBreakEnabled) }
     }
     /// Route the alert to the built-in MacBook speakers instead of the system output device.
     @Published var forceBuiltInSpeakers: Bool {
@@ -81,6 +86,7 @@ final class PomodoroSettings: ObservableObject {
             Key.shortBreakMinutes: 5,
             Key.longBreakMinutes: 15,
             Key.pomodorosUntilLongBreak: 4,
+            Key.longBreakEnabled: true,
             Key.forceBuiltInSpeakers: true,
             Key.soundName: "Glass",
             Key.soundVolume: 0.8,
@@ -95,6 +101,7 @@ final class PomodoroSettings: ObservableObject {
         shortBreakMinutes = defaults.integer(forKey: Key.shortBreakMinutes).clamped(to: Self.minutesRange)
         longBreakMinutes = defaults.integer(forKey: Key.longBreakMinutes).clamped(to: Self.minutesRange)
         pomodorosUntilLongBreak = defaults.integer(forKey: Key.pomodorosUntilLongBreak).clamped(to: Self.cycleRange)
+        longBreakEnabled = defaults.bool(forKey: Key.longBreakEnabled)
         forceBuiltInSpeakers = defaults.bool(forKey: Key.forceBuiltInSpeakers)
         soundName = defaults.string(forKey: Key.soundName) ?? "Glass"
         soundVolume = defaults.double(forKey: Key.soundVolume)
