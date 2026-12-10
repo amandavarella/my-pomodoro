@@ -179,6 +179,65 @@ final class PomodoroTimerTests: XCTestCase {
         XCTAssertEqual(timer.remaining, 4 * 60, accuracy: 0.001)
     }
 
+    // MARK: Long break switched off
+
+    func testNoLongBreakWhenDisabled() {
+        settings.longBreakEnabled = false
+        settings.pomodorosUntilLongBreak = 2
+        for _ in 0..<5 {
+            finishPhase()
+            XCTAssertEqual(timer.phase, .shortBreak)
+            XCTAssertEqual(timer.remaining, 5 * 60)
+            finishPhase()
+            XCTAssertEqual(timer.phase, .work)
+        }
+        XCTAssertEqual(timer.completedTotal, 5)
+        XCTAssertEqual(timer.completedInCycle, 0)
+    }
+
+    func testDisablingLongBreakClearsTheCycle() {
+        settings.pomodorosUntilLongBreak = 2
+        finishPhase()
+        finishPhase()
+        XCTAssertEqual(timer.completedInCycle, 1)
+        settings.longBreakEnabled = false
+        drainMainRunLoop()
+        XCTAssertEqual(timer.completedInCycle, 0)
+        XCTAssertEqual(timer.phase, .work)
+
+        // Switching it back on starts a fresh cycle.
+        settings.longBreakEnabled = true
+        drainMainRunLoop()
+        finishPhase()
+        XCTAssertEqual(timer.phase, .shortBreak)
+        XCTAssertEqual(timer.completedInCycle, 1)
+    }
+
+    func testDisablingLongBreakSwapsAnUnstartedLongBreakForAShortOne() {
+        settings.pomodorosUntilLongBreak = 1
+        finishPhase()
+        XCTAssertEqual(timer.phase, .longBreak)
+        settings.longBreakEnabled = false
+        drainMainRunLoop()
+        XCTAssertEqual(timer.phase, .shortBreak)
+        XCTAssertEqual(timer.remaining, 5 * 60)
+        XCTAssertFalse(timer.isRunning)
+    }
+
+    func testDisablingLongBreakLeavesARunningLongBreakAlone() {
+        settings.pomodorosUntilLongBreak = 1
+        finishPhase()
+        timer.start()
+        clock.advance(60)
+        timer.tick()
+        settings.longBreakEnabled = false
+        drainMainRunLoop()
+        XCTAssertEqual(timer.phase, .longBreak)
+        XCTAssertTrue(timer.isRunning)
+        finishPhase()
+        XCTAssertEqual(timer.phase, .work)
+    }
+
     // MARK: Skip, reset, restart
 
     func testSkipMovesOnWithoutCounting() {

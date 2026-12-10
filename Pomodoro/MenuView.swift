@@ -17,7 +17,9 @@ struct MenuView: View {
                 .font(.system(size: 48, weight: .light, design: .rounded).monospacedDigit())
                 .accessibilityIdentifier("remainingTime")
 
-            CycleDots(completed: timer.completedInCycle, total: settings.pomodorosUntilLongBreak)
+            if settings.longBreakEnabled {
+                CycleDots(completed: timer.completedInCycle, total: settings.pomodorosUntilLongBreak)
+            }
 
             HStack {
                 Button(timer.isRunning ? "Pause" : "Start") { timer.toggle() }
@@ -93,8 +95,11 @@ private struct SettingsForm: View {
         VStack(alignment: .leading, spacing: 8) {
             NumberRow(id: "workMinutes", title: "Focus", unit: "min", value: $settings.workMinutes, range: PomodoroSettings.minutesRange)
             NumberRow(id: "shortBreakMinutes", title: "Short break", unit: "min", value: $settings.shortBreakMinutes, range: PomodoroSettings.minutesRange)
+            Toggle("Take a long break", isOn: $settings.longBreakEnabled)
             NumberRow(id: "longBreakMinutes", title: "Long break", unit: "min", value: $settings.longBreakMinutes, range: PomodoroSettings.minutesRange)
+                .disabled(!settings.longBreakEnabled)
             NumberRow(id: "pomodorosUntilLongBreak", title: "Long break after", unit: "pomodoros", value: $settings.pomodorosUntilLongBreak, range: PomodoroSettings.cycleRange)
+                .disabled(!settings.longBreakEnabled)
 
             Text("Menu bar")
                 .font(.caption)

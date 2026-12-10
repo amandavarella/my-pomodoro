@@ -316,6 +316,27 @@ final class PomodoroUITests: XCTestCase {
         XCTAssertTrue(title.contains("25m"), "menu bar shows '\(title)'")
     }
 
+    func testLongBreakCanBeSwitchedOff() {
+        openSettings()
+        let box = checkbox("Take a long break")
+        XCTAssertTrue(box.exists)
+        XCTAssertTrue(isOn(box))
+        let dots = app.descendants(matching: .any)["cycleDots"]
+        XCTAssertTrue(dots.exists)
+
+        box.click()
+        assertAppAlive()
+        XCTAssertFalse(isOn(box))
+        XCTAssertTrue(dots.waitForNonExistence(timeout: 3))
+        XCTAssertFalse(field("longBreakMinutes").isEnabled)
+        XCTAssertFalse(stepper("pomodorosUntilLongBreak").isEnabled)
+
+        box.click()
+        XCTAssertTrue(isOn(box))
+        XCTAssertTrue(dots.waitForExistence(timeout: 3))
+        XCTAssertTrue(field("longBreakMinutes").isEnabled)
+    }
+
     // MARK: Behaviour and sound settings
 
     func testBehaviourTogglesFlip() {

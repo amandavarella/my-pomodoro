@@ -130,10 +130,11 @@ final class PomodoroTimer: ObservableObject {
         switch phase {
         case .work:
             if completed {
-                completedInCycle += 1
                 completedTotal += 1
+                if settings.longBreakEnabled { completedInCycle += 1 }
             }
-            phase = completedInCycle >= settings.pomodorosUntilLongBreak ? .longBreak : .shortBreak
+            let longBreakDue = settings.longBreakEnabled && completedInCycle >= settings.pomodorosUntilLongBreak
+            phase = longBreakDue ? .longBreak : .shortBreak
         case .shortBreak:
             phase = .work
         case .longBreak:
@@ -145,6 +146,12 @@ final class PomodoroTimer: ObservableObject {
     }
 
     private func settingsChanged() {
+        if !settings.longBreakEnabled {
+            // Long breaks were switched off: drop the cycle count, and swap a long break
+            // that hasn't been started for a short one. A started long break runs its course.
+            if completedInCycle != 0 { completedInCycle = 0 }
+            if phase == .longBreak && phaseUntouched && !isRunning { phase = .shortBreak }
+        }
         // Only resize a phase that hasn't been started yet; never yank a running timer.
         if !isRunning && phaseUntouched && remaining != phaseDuration {
             remaining = phaseDuration
